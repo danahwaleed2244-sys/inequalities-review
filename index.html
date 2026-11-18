@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراجعة ختامية – المتباينات الخطية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1f2a44; --muted:#5b6782;
+    --brand:#2f5d9e; --brand2:#5aa9e6; --ok:#1e9e62; --okbg:#e6f6ee;
+    --bad:#d6453d; --badbg:#fdeceb; --line:#dbe3ee; --gold:#f2b632;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;line-height:1.7}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:20px;padding:26px 22px;text-align:center;box-shadow:0 8px 24px rgba(47,93,158,.25)}
+  header .tag{display:inline-block;background:rgba(255,255,255,.2);padding:3px 14px;border-radius:99px;font-size:.9rem;margin-bottom:8px}
+  header h1{margin:4px 0 6px;font-size:1.75rem;font-weight:800}
+  header p{margin:0;opacity:.95;font-size:1rem}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .meta label{flex:1 1 220px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:8px;font-weight:700}
+  .meta input{flex:1;border:none;border-bottom:2px dashed var(--line);font:inherit;font-weight:500;padding:4px;outline:none;background:transparent;color:var(--ink)}
+  .meta input:focus{border-bottom-color:var(--brand2)}
+  .progress{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+  .progress .row{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px;font-size:.95rem}
+  .bar{height:10px;background:#e8eef6;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--ok));transition:width .4s}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(31,42,68,.04)}
+  .qhead{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+  .kind{display:inline-block;font-size:.78rem;font-weight:700;color:var(--brand);background:#eaf2fc;border-radius:99px;padding:1px 10px;margin-bottom:4px}
+  .qtext{font-size:1.1rem;font-weight:500}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opts.tf{grid-template-columns:1fr 1fr}
+  @media (max-width:520px){.opts{grid-template-columns:1fr}.opts.tf{grid-template-columns:1fr 1fr}}
+  button.opt{font:inherit;font-size:1.05rem;text-align:right;background:#f8fafd;border:2px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:10px;transition:.15s}
+  button.opt:hover:not(:disabled){border-color:var(--brand2);background:#eef6fd}
+  button.opt .l{flex:none;width:26px;height:26px;border-radius:8px;background:#e6edf6;display:grid;place-items:center;font-weight:800;font-size:.9rem}
+  .tf button.opt{justify-content:center;font-weight:700}
+  button.opt:disabled{cursor:default}
+  button.opt.correct{border-color:var(--ok);background:var(--okbg)}
+  button.opt.correct .l{background:var(--ok);color:#fff}
+  button.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+  button.opt.wrong .l{background:var(--bad);color:#fff}
+  .fb{display:none;margin-top:12px;border-radius:12px;padding:10px 14px;font-weight:500}
+  .fb.show{display:block}
+  .fb.ok{background:var(--okbg);color:#11683f}
+  .fb.no{background:var(--badbg);color:#9c2a24}
+  /* math always laid out left-to-right, token by token */
+  .m{display:inline-flex;direction:rtl;align-items:center;gap:.08em;unicode-bidi:isolate;font-weight:700;white-space:nowrap;vertical-align:middle}
+  .m span{display:inline-block}
+  .m .op{margin:0 .3em}
+  .m .bar1{font-weight:400}
+  .nl{display:block;margin:6px auto 12px;max-width:100%}
+  .result{display:none;background:var(--card);border:2px solid var(--gold);border-radius:20px;padding:22px;text-align:center;margin-top:8px}
+  .result.show{display:block}
+  .result .big{font-size:2.4rem;font-weight:800;color:var(--brand)}
+  .result .stars{font-size:1.8rem;letter-spacing:4px}
+  .result .lbl{color:var(--muted);font-weight:700}
+  .result .rt{font-size:1.4rem;font-weight:800;color:var(--ok);margin:10px 0 4px}
+  .result.fail{border-color:var(--brand2)}
+  .result.fail .rt{color:var(--brand)}
+  .result p{margin:6px 0;font-weight:500}
+  .actions{text-align:center;margin-top:12px}
+  .btn{font:inherit;font-weight:700;border:none;border-radius:12px;padding:10px 22px;cursor:pointer;background:var(--brand);color:#fff}
+  .btn:hover{background:#244a80}
+  footer{margin-top:28px;text-align:center;padding:18px;border-top:2px dashed var(--line);color:var(--muted)}
+  footer .t{font-size:1.15rem;font-weight:800;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">ختامها مسك 🌟</div>
+    <h1>مراجعة ختامية: المتباينات الخطية</h1>
+    <p>رياضيات – الصف الثالث المتوسط – الفصل الرابع</p>
+  </header>
+
+  <div class="meta">
+    <label>اسم الطالبة: <input type="text" placeholder="اكتبي اسمك هنا" aria-label="اسم الطالبة"></label>
+    <label>الفصل: <input type="text" placeholder="٣/..." aria-label="الفصل"></label>
+  </div>
+
+  <div class="progress">
+    <div class="row"><span>تقدّمك</span><span id="ptxt">٠ من ٨</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+  </div>
+
+  <div id="qs"></div>
+
+  <div class="result" id="result">
+    <div class="stars" id="stars"></div>
+    <div class="lbl">نتيجتكِ في الاختبار</div>
+    <div class="big" id="score"></div>
+    <div id="msg" style="font-size:1.05rem;margin-top:4px"></div>
+    <div class="actions"><button class="btn" id="again">أعيدي المحاولة ↺</button></div>
+  </div>
+
+  <footer>
+    <div>إعداد المعلمة</div>
+    <div class="t">لطفية الطلحي</div>
+  </footer>
+</div>
+
+<script>
+const AR = s => String(s).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+function M(str){
+  // كتابة رياضية من اليمين لليسار كما في الكتاب المدرسي:
+  // كل رمز في عنصر مستقل، والإشارة السالبة تظهر على يمين العدد
+  const pieces = str.match(/−|[٠-٩]+|هـ|[\u0621-\u064A]+|[<>≤≥=+|]|\S/g) || [];
+  return '<span class="m">' + pieces.map((t,k)=>{
+    const prev = pieces[k-1];
+    const isOp = /^[<>≤≥=+]$/.test(t) || (t==="−" && prev && !/^[<>≤≥=+|]$/.test(prev));
+    return '<span class="'+(isOp?'op':'')+'">'+t+'</span>';
+  }).join("") + '</span>';
+}
+
+const numberLine = `
+<svg class="nl" viewBox="0 0 440 70" width="440" height="70" role="img" aria-label="خط أعداد عليه دائرة مغلقة عند سالب واحد ودائرة مفتوحة عند ثلاثة والجزء بينهما مظلل">
+  <line x1="15" y1="30" x2="425" y2="30" stroke="#1f2a44" stroke-width="2"/>
+  <polygon points="10,30 20,25 20,35" fill="#1f2a44"/>
+  <polygon points="430,30 420,25 420,35" fill="#1f2a44"/>
+  ${[-4,-3,-2,-1,0,1,2,3,4,5,6].map((n,i)=>{const x=40+i*36;return `<line x1="${x}" y1="24" x2="${x}" y2="36" stroke="#1f2a44" stroke-width="2"/><text x="${x}" y="58" text-anchor="middle" font-family="Tajawal" font-size="16" font-weight="700" fill="#1f2a44" direction="ltr" style="direction:ltr;unicode-bidi:isolate">${n<0?AR(-n)+'−':AR(n)}</text>`}).join("")}
+  <line x1="148" y1="30" x2="292" y2="30" stroke="#2f5d9e" stroke-width="7" stroke-linecap="butt"/>
+  <circle cx="148" cy="30" r="8" fill="#2f5d9e"/>
+  <circle cx="292" cy="30" r="8" fill="#fff" stroke="#2f5d9e" stroke-width="3"/>
+</svg>`;
+
+const Q = [
+  {type:"mc", text:"حل المتباينة "+M("٦هـ < ٥هـ + ٣")+" هو:",
+   opts:[M("هـ < ٣"),M("هـ > ٣"),M("هـ < −٣"),M("هـ ≥ ٣")], ans:0,
+   why:"نطرح "+M("٥هـ")+" من الطرفين فنحصل على "+M("هـ < ٣")+"."},
+  {type:"mc", text:"حل المتباينة "+M("س − ١٢ ≥ ٨")+" هو:",
+   opts:[M("س ≥ −٤"),M("س ≥ ٢٠"),M("س ≤ ٢٠"),M("س ≥ ٤")], ans:1,
+   why:"نجمع ١٢ للطرفين: "+M("س ≥ ٨ + ١٢")+" أي "+M("س ≥ ٢٠")+"."},
+  {type:"tf", text:"إذا تضمّنت المتباينة العلامة "+M("≤")+" أو "+M("≥")+" فإنها تُمثَّل على خط الأعداد بدائرة مغلقة.",
+   ans:0, why:"العبارة صحيحة؛ لأن العدد نفسه يدخل في مجموعة الحل."},
+  {type:"mc", text:"حل المتباينة "+M("−٢س < ٨")+" هو:",
+   opts:[M("س < −٤"),M("س > ٤"),M("س > −٤"),M("س < ٤")], ans:2,
+   why:"نقسم على "+M("−٢")+" (عدد سالب) فنقلب إشارة التباين: "+M("س > −٤")+"."},
+  {type:"tf", text:"لا تتغيّر إشارة التباين عند الضرب أو القسمة على عدد سالب.",
+   ans:1, why:"العبارة خاطئة؛ عند الضرب أو القسمة على عدد سالب يجب أن نقلب إشارة التباين."},
+  {type:"mc", text:"التمثيل البياني التالي يعبّر عن المتباينة المركّبة:"+numberLine,
+   opts:[M("−١ < س ≤ ٣"),M("−١ ≤ س < ٣"),M("−١ ≤ س ≤ ٣"),M("س < ٣")], ans:1,
+   why:"الدائرة عند "+M("−١")+" مغلقة "+M("≤")+" وعند ٣ مفتوحة "+M("<")+"، إذن "+M("−١ ≤ س < ٣")+"."},
+  {type:"tf", text:"المتباينتان "+M("س > ٥")+" و "+M("س ≤ ٩")+" تُسمّيان متباينة مركّبة.",
+   ans:0, why:"العبارة صحيحة؛ المتباينة المركّبة هي متباينتان مرتبطتان بـ «و» أو «أو»."},
+  {type:"mc", text:"حل المتباينة "+M("| س | ≤ ٤")+" هو:",
+   opts:[M("س ≤ ٤"),M("−٤ ≤ س ≤ ٤"),M("س ≤ −٤")+" أو "+M("س ≥ ٤"),"∅"], ans:1,
+   why:"المسافة بين س والصفر لا تزيد على ٤، إذن "+M("−٤ ≤ س ≤ ٤")+"."}
+];
+
+const letters = ["أ","ب","ج","د"];
+let answered = 0, correct = 0;
+
+function build(){
+  answered = 0; correct = 0;
+  const box = document.getElementById("qs");
+  box.innerHTML = "";
+  Q.forEach((q,i)=>{
+    const div = document.createElement("div");
+    div.className = "q";
+    const opts = q.type==="tf" ? ["صح ✔","خطأ ✘"] : q.opts;
+    div.innerHTML = `
+      <div class="qhead"><div class="num">${AR(i+1)}</div>
+        <div><span class="kind">${q.type==="tf"?"صح أم خطأ":"اختيار من متعدد"}</span>
+        <div class="qtext">${q.text}</div></div></div>
+      <div class="opts ${q.type==="tf"?"tf":""}">
+        ${opts.map((o,j)=>`<button class="opt" data-j="${j}">${q.type==="tf"?"":`<span class="l">${letters[j]}</span>`}<span>${o}</span></button>`).join("")}
+      </div>
+      <div class="fb"></div>`;
+    div.querySelectorAll("button.opt").forEach(b=>{
+      b.addEventListener("click",()=>choose(div,q,+b.dataset.j));
+    });
+    box.appendChild(div);
+  });
+  document.getElementById("result").classList.remove("show");
+  update();
+}
+
+function choose(div,q,j){
+  const btns = div.querySelectorAll("button.opt");
+  btns.forEach(b=>b.disabled=true);
+  btns[q.ans].classList.add("correct");
+  const fb = div.querySelector(".fb");
+  if(j===q.ans){ correct++; fb.className="fb show ok"; fb.innerHTML="أحسنتِ! 🌟 "+q.why; }
+  else { btns[j].classList.add("wrong"); fb.className="fb show no"; fb.innerHTML="ليست الإجابة الصحيحة. "+q.why; }
+  answered++;
+  update();
+  if(answered===Q.length) finish();
+}
+
+function update(){
+  document.getElementById("ptxt").textContent = AR(answered)+" من "+AR(Q.length);
+  document.getElementById("pbar").style.width = (answered/Q.length*100)+"%";
+}
+
+function finish(){
+  const r = document.getElementById("result");
+  document.getElementById("score").textContent = AR(correct)+" من "+AR(Q.length);
+  const s = correct===8?3:correct>=6?2:correct>=4?1:0;
+  document.getElementById("stars").textContent = "⭐".repeat(s)+"☆".repeat(3-s);
+  const nm = (document.querySelector('.meta input').value||"").trim();
+  const who = nm ? "عزيزتي " + nm : "عزيزتي الطالبة";
+  const passed = correct >= Q.length/2;
+  const msg = document.getElementById("msg");
+  r.classList.toggle("fail", !passed);
+  msg.innerHTML = passed
+    ? `<div class="rt">🎉 مبارك النجاح!</div>
+       <p>${who}، شكراً لكِ على اجتهادكِ واجتيازكِ مراجعة المتباينات الخطية بنجاح.
+       ${correct===Q.length?"درجة كاملة! أنتِ مبدعة ومتميزة 👏":"أداء رائع، وما أخطأتِ فيه راجعيه لتصلي إلى الدرجة الكاملة بإذن الله."}</p>
+       <p>فخورة بكِ، وإلى الأمام دائماً 🌷</p>`
+    : `<div class="rt">💪 القادم أجمل بإذن الله</div>
+       <p>${who}، لا تحزني؛ هذه المراجعة خطوة على الطريق وليست نهايته.</p>
+       <p>مع المذاكرة والاهتمام ومراجعة الشرح تحت كل سؤال، ستكون نتيجتكِ القادمة أفضل وأجمل. أنا واثقة بكِ!</p>`;
+  r.classList.add("show");
+  r.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+document.getElementById("again").addEventListener("click",()=>{build();window.scrollTo({top:0,behavior:"smooth"});});
+build();
+</script>
+</body>
+</html>
