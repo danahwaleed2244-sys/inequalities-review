@@ -79,9 +79,11 @@
   </header>
 
   <div class="meta">
-    <label>اسم الطالبة: <input type="text" placeholder="اكتبي اسمك هنا" aria-label="اسم الطالبة"></label>
+    <label>اسم الطالبة: <input type="text" placeholder="اكتبي اسمك هنا" aria-label="اسم الطالبة" maxlength="60" oninput="if(this.value.trim())document.getElementById('nameWarn').style.display='none'"></label>
     <label>الفصل: <input type="text" placeholder="٣/..." aria-label="الفصل"></label>
   </div>
+
+  <div id="nameWarn" style="display:none;background:#fff4dc;border:1px solid #f2b632;color:#7a5200;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:700">✍️ اكتبي اسمك أولاً ثم ابدئي الإجابة.</div>
 
   <div class="progress">
     <div class="row"><span>تقدّمك</span><span id="ptxt">٠ من ٨</span></div>
@@ -95,6 +97,7 @@
     <div class="lbl">نتيجتكِ في الاختبار</div>
     <div class="big" id="score"></div>
     <div id="msg" style="font-size:1.05rem;margin-top:4px"></div>
+    <div id="sendState" style="color:var(--muted);font-weight:700;margin-top:6px"></div>
     <div class="actions"><button class="btn" id="again">أعيدي المحاولة ↺</button></div>
   </div>
 
@@ -105,6 +108,9 @@
 </div>
 
 <script>
+// ====== رابط Google Apps Script (تلصقه المعلمة هنا بعد إعداد جدول النتائج) ======
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7BQXBgzilfC8RQBHQY4XnROPMgA5v_GZP5SXD2CEB68QTvYMzHkuPZjgakAOdUn8f/exec";
+// ==================================================================================
 const AR = s => String(s).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 function M(str){
   // كتابة رياضية من اليمين لليسار كما في الكتاب المدرسي:
@@ -153,10 +159,10 @@ const Q = [
 ];
 
 const letters = ["أ","ب","ج","د"];
-let answered = 0, correct = 0;
+let answered = 0, correct = 0, choices = [], attempt = 0;
 
 function build(){
-  answered = 0; correct = 0;
+  answered = 0; correct = 0; choices = new Array(Q.length).fill(""); attempt++;
   const box = document.getElementById("qs");
   box.innerHTML = "";
   Q.forEach((q,i)=>{
@@ -172,7 +178,7 @@ function build(){
       </div>
       <div class="fb"></div>`;
     div.querySelectorAll("button.opt").forEach(b=>{
-      b.addEventListener("click",()=>choose(div,q,+b.dataset.j));
+      b.addEventListener("click",()=>choose(div,q,+b.dataset.j,i));
     });
     box.appendChild(div);
   });
@@ -180,7 +186,16 @@ function build(){
   update();
 }
 
-function choose(div,q,j){
+function needName(){
+  const inp = document.querySelector('.meta input');
+  if(inp.value.trim()) { document.getElementById("nameWarn").style.display="none"; return false; }
+  document.getElementById("nameWarn").style.display="block";
+  inp.focus(); window.scrollTo({top:0,behavior:"smooth"});
+  return true;
+}
+function choose(div,q,j,i){
+  if(needName()) return;
+  choices[i] = q.type==="tf" ? (j===0?"صح":"خطأ") : letters[j];
   const btns = div.querySelectorAll("button.opt");
   btns.forEach(b=>b.disabled=true);
   btns[q.ans].classList.add("correct");
@@ -216,9 +231,20 @@ function finish(){
        <p>${who}، لا تحزني؛ هذه المراجعة خطوة على الطريق وليست نهايته.</p>
        <p>مع المذاكرة والاهتمام ومراجعة الشرح تحت كل سؤال، ستكون نتيجتكِ القادمة أفضل وأجمل. أنا واثقة بكِ!</p>`;
   r.classList.add("show");
+  sendResult(nm);
   r.scrollIntoView({behavior:"smooth",block:"center"});
 }
 
+function sendResult(nm){
+  const st = document.getElementById("sendState");
+  if(!SCRIPT_URL){ st.textContent=""; return; }
+  const cls = (document.querySelectorAll('.meta input')[1].value||"").trim();
+  st.textContent = "جارٍ إرسال نتيجتكِ للمعلمة…";
+  fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({name:nm,cls:cls,attempt:attempt,score:correct,choices:choices})})
+   .then(()=>{st.textContent="✔ وصلت نتيجتكِ للمعلمة";})
+   .catch(()=>{st.textContent="تعذّر إرسال النتيجة، تأكدي من الاتصال بالإنترنت وأعيدي المحاولة.";});
+}
 document.getElementById("again").addEventListener("click",()=>{build();window.scrollTo({top:0,behavior:"smooth"});});
 build();
 </script>
