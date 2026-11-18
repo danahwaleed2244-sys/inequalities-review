@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحليل نتائج مراجعة المتباينات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4f7fb;--card:#fff;--ink:#1f2a44;--muted:#5b6782;--brand:#2f5d9e;--brand2:#5aa9e6;
+    --ok:#1e9e62;--okbg:#e6f6ee;--mid:#c98a00;--midbg:#fff4dc;--bad:#d6453d;--badbg:#fdeceb;--line:#dbe3ee}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:20px;padding:22px;text-align:center}
+  header h1{margin:0 0 4px;font-size:1.6rem;font-weight:800}
+  header p{margin:0;opacity:.95}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+  h2{margin:0 0 12px;font-size:1.2rem}
+  .login{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input,select{font:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .btn{font:inherit;font-weight:700;border:none;border-radius:10px;padding:9px 18px;cursor:pointer;background:var(--brand);color:#fff}
+  .btn.ghost{background:#eaf2fc;color:var(--brand)}
+  .err{color:var(--bad);font-weight:700;margin-top:8px}
+  .bar-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+  .kpi .v{font-size:1.9rem;font-weight:800;color:var(--brand)}
+  .kpi .l{color:var(--muted);font-weight:700;font-size:.92rem}
+  .skill{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .skill .top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+  .meter{height:12px;background:#e8eef6;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .meter i{display:block;height:100%;border-radius:99px}
+  .chip{display:inline-block;font-size:.8rem;font-weight:800;border-radius:99px;padding:2px 10px;white-space:nowrap}
+  .chip.ok{background:var(--okbg);color:var(--ok)} .chip.mid{background:var(--midbg);color:var(--mid)} .chip.bad{background:var(--badbg);color:var(--bad)}
+  details{margin-top:4px;color:var(--muted)} summary{cursor:pointer;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  th{background:#f2f6fb;font-weight:800;position:sticky;top:0}
+  .scroll{overflow-x:auto}
+  .c{text-align:center}
+  .y{color:var(--ok);font-weight:800} .n{color:var(--bad);font-weight:800} .h{color:var(--mid);font-weight:800}
+  .note{color:var(--muted);font-size:.9rem}
+  .hidden{display:none}
+  @media(max-width:640px){.hide-sm{display:none}}
+  footer{text-align:center;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>تحليل نتائج مراجعة المتباينات الخطية</h1>
+    <p>صفحة المعلمة – الصف الثالث المتوسط</p>
+  </header>
+
+  <div class="card" id="loginCard">
+    <h2>الدخول</h2>
+    <div class="login">
+      <input id="pin" type="password" placeholder="الرقم السري" inputmode="numeric" style="width:160px">
+      <button class="btn" id="loadBtn">عرض النتائج</button>
+      <button class="btn ghost" id="demoBtn">عرض تجريبي</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="note" style="margin-top:8px">العرض التجريبي يستخدم أسماء وهمية لتري شكل التحليل قبل وصول نتائج الطالبات.</div>
+  </div>
+
+  <div id="report" class="hidden">
+    <div class="card">
+      <div class="bar-filters">
+        <label>الفصل: <select id="clsSel"></select></label>
+        <label>المحاولة: <select id="attSel">
+          <option value="first">المحاولة الأولى لكل طالبة</option>
+          <option value="last">آخر محاولة لكل طالبة</option>
+        </select></label>
+        <button class="btn ghost" id="refresh">تحديث ↻</button>
+        <span class="note" id="srcNote"></span>
+      </div>
+    </div>
+
+    <div class="kpis" style="margin-top:16px">
+      <div class="kpi"><div class="v" id="kN">–</div><div class="l">عدد الطالبات</div></div>
+      <div class="kpi"><div class="v" id="kAvg">–</div><div class="l">متوسط الدرجة من ٨</div></div>
+      <div class="kpi"><div class="v" id="kPass">–</div><div class="l">نسبة الاجتياز</div></div>
+      <div class="kpi"><div class="v" id="kFull">–</div><div class="l">درجة كاملة</div></div>
+    </div>
+
+    <div class="card">
+      <h2>المهارات</h2>
+      <div id="skills"></div>
+      <div class="note">أتقنت: ٨٠٪ فأكثر · تحتاج تعزيزًا: ٥٠–٧٩٪ · لم تُتقن: أقل من ٥٠٪</div>
+    </div>
+
+    <div class="card">
+      <h2>الأسئلة</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>السؤال</th><th class="hide-sm">المهارة</th><th class="c">نسبة الإجابة الصحيحة</th><th class="c">أكثر إجابة خاطئة</th><th class="c">الحالة</th></tr></thead>
+        <tbody id="qBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h2>نتائج الطالبات</h2>
+      <div class="scroll"><table>
+        <thead id="sHead"></thead>
+        <tbody id="sBody"></tbody>
+      </table></div>
+      <div class="note" style="margin-top:6px">✔ أتقنت المهارة (سؤالان صحيحان) · ½ إتقان جزئي · ✘ لم تُتقن</div>
+    </div>
+  </div>
+
+  <footer>إعداد المعلمة: <b>لطفية الطلحي</b></footer>
+</div>
+
+<script>
+// ====== نفس رابط Google Apps Script الموجود في ورقة العمل ======
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7BQXBgzilfC8RQBHQY4XnROPMgA5v_GZP5SXD2CEB68QTvYMzHkuPZjgakAOdUn8f/exec";
+// ==============================================================
+
+const AR = s => String(s).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const KEY = ["أ","ب","صح","ج","خطأ","ب","صح","ب"];
+const QTEXT = [
+  "حل ٦هـ < ٥هـ + ٣",
+  "حل س − ١٢ ≥ ٨",
+  "الدائرة المغلقة مع ≤ و ≥",
+  "حل −٢س < ٨",
+  "إشارة التباين عند القسمة على سالب",
+  "قراءة متباينة مركبة من خط الأعداد",
+  "تعريف المتباينة المركبة",
+  "حل |س| ≤ ٤"
+];
+const SKILLS = [
+  {name:"حل المتباينات بالجمع والطرح", q:[0,1]},
+  {name:"حل المتباينات بالضرب والقسمة (قلب الإشارة)", q:[3,4]},
+  {name:"تمثيل المتباينات على خط الأعداد", q:[2,5]},
+  {name:"المتباينات المركبة والقيمة المطلقة", q:[6,7]}
+];
+const skillOf = i => SKILLS.findIndex(s=>s.q.includes(i));
+
+let ROWS = [], SOURCE = "";
+const $ = id => document.getElementById(id);
+const pct = x => AR(Math.round(x*100)) + "٪";
+const level = p => p>=0.8 ? ["ok","أتقنت"] : p>=0.5 ? ["mid","تحتاج تعزيزًا"] : ["bad","لم تُتقن"];
+const color = p => p>=0.8 ? "var(--ok)" : p>=0.5 ? "var(--mid)" : "var(--bad)";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s||"").trim().replace(/\s+/g," ");
+
+try { $("pin").value = localStorage.getItem("ineqPin") || ""; } catch(e){}
+
+async function load(){
+  $("err").textContent = "";
+  if(!SCRIPT_URL){ $("err").textContent = "لم يُضف رابط جدول النتائج بعد في هذه الصفحة. جرّبي «عرض تجريبي» الآن."; return; }
+  const pin = $("pin").value.trim();
+  if(!pin){ $("err").textContent = "اكتبي الرقم السري."; return; }
+  $("loadBtn").textContent = "جارٍ التحميل…";
+  try{
+    const res = await fetch(SCRIPT_URL + "?key=" + encodeURIComponent(pin));
+    const data = await res.json();
+    if(data.error){ $("err").textContent = "الرقم السري غير صحيح."; return; }
+    try { localStorage.setItem("ineqPin", pin); } catch(e){}
+    ROWS = data.rows; SOURCE = "live"; show();
+  }catch(e){
+    $("err").textContent = "تعذّر الوصول إلى جدول النتائج. تأكدي من الرابط والاتصال بالإنترنت.";
+  }finally{ $("loadBtn").textContent = "عرض النتائج"; }
+}
+
+function demo(){
+  const names = ["سارة","نورة","ريم","جود","لمى","هيا","شهد","رغد","دانة","العنود","ليان","مها","غلا","وعد","رهف","أثير","جنى","ديم"];
+  const pCorrect = [0.92,0.85,0.95,0.55,0.48,0.7,0.88,0.6];
+  const wrongs = [["ب","ج","د"],["أ","ج","د"],["خطأ"],["أ","ب","د"],["صح"],["أ","ج","د"],["خطأ"],["أ","ج","د"]];
+  let seed = 7; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
+  ROWS = names.map((n,k)=>{
+    const ch = KEY.map((a,i)=> rnd()<pCorrect[i] ? a : wrongs[i][Math.floor(rnd()*wrongs[i].length)]);
+    return {name:n, cls: k<9?"٣/١":"٣/٢", attempt:1, score: ch.filter((c,i)=>c===KEY[i]).length, choices: ch, t:""};
+  });
+  SOURCE = "demo"; show();
+}
+
+function pick(){
+  const cls = $("clsSel").value, mode = $("attSel").value;
+  const map = new Map();
+  ROWS.forEach((r,idx)=>{
+    if(cls!=="all" && norm(r.cls)!==cls) return;
+    const k = norm(r.name)+"|"+norm(r.cls);
+    const prev = map.get(k);
+    if(!prev) map.set(k,{...r,_i:idx});
+    else if(mode==="last") map.set(k,{...r,_i:idx});
+  });
+  return [...map.values()];
+}
+
+function show(){
+  $("loginCard").classList.add("hidden");
+  $("report").classList.remove("hidden");
+  const classes = [...new Set(ROWS.map(r=>norm(r.cls)).filter(Boolean))].sort();
+  const cur = $("clsSel").value;
+  $("clsSel").innerHTML = '<option value="all">كل الفصول</option>' + classes.map(c=>`<option>${esc(c)}</option>`).join("");
+  if(classes.includes(cur)) $("clsSel").value = cur;
+  $("srcNote").textContent = SOURCE==="demo" ? "عرض تجريبي ببيانات وهمية" : "آخر تحديث: " + new Date().toLocaleTimeString("ar-SA");
+  render();
+}
+
+function render(){
+  const S = pick();
+  const n = S.length;
+  const ok = S.map(r => KEY.map((a,i)=> (r.choices[i]||"")===a));
+  const score = ok.map(o=>o.filter(Boolean).length);
+  $("kN").textContent = AR(n);
+  $("kAvg").textContent = n ? AR((score.reduce((a,b)=>a+b,0)/n).toFixed(1)).replace(".","٫") : "–";
+  $("kPass").textContent = n ? pct(score.filter(s=>s>=4).length/n) : "–";
+  $("kFull").textContent = AR(score.filter(s=>s===8).length);
+
+  // المهارات
+  $("skills").innerHTML = n ? SKILLS.map((s,si)=>{
+    const p = ok.reduce((a,o)=>a+s.q.filter(i=>o[i]).length,0)/(n*s.q.length);
+    const [cl,lab] = level(p);
+    const weak = S.filter((r,k)=>s.q.some(i=>!ok[k][i])).map(r=>esc(r.name));
+    return `<div class="skill"><div class="top"><span>${s.name}</span><span class="chip ${cl}">${lab} · ${pct(p)}</span></div>
+      <div class="meter"><i style="width:${p*100}%;background:${color(p)}"></i></div>
+      <div class="note">الأسئلة: ${s.q.map(i=>AR(i+1)).join(" و ")}</div>
+      ${weak.length?`<details><summary>طالبات يحتجن دعمًا في هذه المهارة (${AR(weak.length)})</summary><div>${weak.join("، ")}</div></details>`:`<div class="note y">كل الطالبات أتقنّ هذه المهارة 🌟</div>`}
+    </div>`;
+  }).join("") : '<div class="note">لا توجد نتائج بعد.</div>';
+
+  // الأسئلة
+  $("qBody").innerHTML = KEY.map((a,i)=>{
+    if(!n) return "";
+    const p = ok.filter(o=>o[i]).length/n;
+    const wr = {}; S.forEach(r=>{const c=r.choices[i]||""; if(c && c!==a) wr[c]=(wr[c]||0)+1;});
+    const top = Object.entries(wr).sort((x,y)=>y[1]-x[1])[0];
+    const [cl,lab] = level(p);
+    return `<tr><td>${AR(i+1)}</td><td>${QTEXT[i]}<div class="note">الإجابة الصحيحة: ${a}</div></td>
+      <td class="note hide-sm">${SKILLS[skillOf(i)].name}</td>
+      <td class="c"><b style="color:${color(p)}">${pct(p)}</b></td>
+      <td class="c">${top?`${top[0]} <span class="note">(${AR(top[1])})</span>`:"—"}</td>
+      <td class="c"><span class="chip ${cl}">${lab}</span></td></tr>`;
+  }).join("");
+
+  // الطالبات
+  $("sHead").innerHTML = `<tr><th>الطالبة</th><th>الفصل</th><th class="c">الدرجة</th>${SKILLS.map((s,i)=>`<th class="c" title="${s.name}">م${AR(i+1)}</th>`).join("")}<th class="c">النتيجة</th></tr>`;
+  const order = S.map((r,k)=>k).sort((x,y)=>score[y]-score[x]);
+  $("sBody").innerHTML = order.map(k=>{
+    const r = S[k];
+    const cells = SKILLS.map(s=>{const c=s.q.filter(i=>ok[k][i]).length; return c===s.q.length?'<td class="c y">✔</td>':c?'<td class="c h">½</td>':'<td class="c n">✘</td>';}).join("");
+    return `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.cls)}</td><td class="c"><b>${AR(score[k])}</b> من ٨</td>${cells}
+      <td class="c">${score[k]>=4?'<span class="chip ok">اجتازت</span>':'<span class="chip bad">لم تجتز</span>'}</td></tr>`;
+  }).join("") + `<tr><td colspan="${SKILLS.length+4}" class="note">${SKILLS.map((s,i)=>`م${AR(i+1)}: ${s.name}`).join(" · ")}</td></tr>`;
+}
+
+$("loadBtn").addEventListener("click", load);
+$("pin").addEventListener("keydown", e=>{ if(e.key==="Enter") load(); });
+$("demoBtn").addEventListener("click", demo);
+$("clsSel").addEventListener("change", render);
+$("attSel").addEventListener("change", render);
+$("refresh").addEventListener("click", ()=> SOURCE==="demo" ? demo() : load());
+</script>
+</body>
+</html>
