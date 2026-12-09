@@ -130,7 +130,7 @@ body.wbL{padding-left:calc(min(560px,46vw) + 14px)}body.wbR{padding-right:calc(m
 const D=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const M=s=>`<bdi class="m" dir="rtl">${s}</bdi>`;
 const B=(c,v='س')=>M(`{ ${v} | ${c} }`);
-const S=c=>M(`{ س حيث أن ${c} }`);
+const S=c=>M(`{ س | ${c} }`);
 const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 function nl(pts,lo,hi,shade,w=520){const pad=30,st=(w-2*pad)/(hi-lo),X=v=>pad+(v-lo)*st;
  const ar=n=>D(Math.abs(n))+(n<0?'−':'');
