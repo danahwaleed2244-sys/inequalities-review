@@ -31,7 +31,7 @@ header small{color:var(--mut);display:block;font-size:14px}
 .opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok b{background:var(--ok);color:#fff}
 .opt.bad{background:var(--badbg);border-color:var(--bad)}.opt.bad b{background:var(--bad);color:#fff}
 .opt:disabled{cursor:default;color:var(--ink)}
-.fb{padding:0 14px 10px;font-size:15px;min-height:0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.fb{padding:0 14px 10px;font-size:15px;min-height:30px}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
 .tfb{display:flex;gap:10px;padding:0 14px 12px}
 .tfb .opt{flex:1;justify-content:center;font-weight:700}
 .solbox{margin:0 14px 12px;background:#fff;border:1.5px dashed #9fb0be;border-radius:10px;height:68px;color:var(--mut);font-size:14px;padding:4px 10px}
@@ -42,7 +42,7 @@ header small{color:var(--mut);display:block;font-size:14px}
 .nl{display:block;margin:6px auto;max-width:100%;height:auto;direction:ltr}
 .ro{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
 /* tools */
-#pen{position:absolute;left:0;top:0;z-index:20;pointer-events:none}
+#pen{position:fixed;left:0;top:0;z-index:20;pointer-events:none}
 body.penmode{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 body.penmode #wrap *{touch-action:none}
 #wbbox{position:relative;flex:1;min-height:0}
@@ -156,11 +156,12 @@ ess.forEach(([q,g,s],i)=>{
 const tool={c:'#2b2f36',w:4,er:false};
 function Board(cv,fit){this.cv=cv;this.s=[];this.cur=null;this.fit=fit;this.W=1;this.H=1;this.d=1}
 Board.prototype.pt=function(e){const r=this.cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,e.clientY-r.top]};
-Board.prototype.size=function(){const d=window.devicePixelRatio||1,[w,h]=this.fit();this.W=w;this.H=h;this.cv.style.width=w+'px';this.cv.style.height=h+'px';this.cv.width=w*d;this.cv.height=h*d;this.d=d;this.draw()};
+Board.prototype.size=function(){const d=Math.min(window.devicePixelRatio||1,2),[w,h]=this.fit();this.W=w;this.H=h;this.cv.style.width=w+'px';this.cv.style.height=h+'px';this.cv.width=w*d;this.cv.height=h*d;this.d=d;this.draw()};
+Board.prototype.m=function(t,q){return[q[0]*this.W,q[1]]};
 Board.prototype.setup=function(c,t){c.lineCap=c.lineJoin='round';c.lineWidth=t.e?t.w*4:t.w;c.strokeStyle=t.c;c.globalCompositeOperation=t.e?'destination-out':'source-over'};
 Board.prototype.seg=function(t,i){const c=this.cv.getContext('2d');c.setTransform(this.d,0,0,this.d,0,0);this.setup(c,t);c.beginPath();
- const p=t.p,a=p[i-1]||p[i],b=p[i];c.moveTo(a[0]*this.W,a[1]);
- if(i>=2){const q=p[i-2];c.moveTo((q[0]+a[0])/2*this.W,(q[1]+a[1])/2);c.quadraticCurveTo(a[0]*this.W,a[1],(a[0]+b[0])/2*this.W,(a[1]+b[1])/2)}else c.lineTo(b[0]*this.W+.01,b[1]);
+ const p=t.p,A=this.m(t,p[i-1]||p[i]),Bp=this.m(t,p[i]);c.moveTo(A[0],A[1]);
+ if(i>=2){const Q=this.m(t,p[i-2]);c.moveTo((Q[0]+A[0])/2,(Q[1]+A[1])/2);c.quadraticCurveTo(A[0],A[1],(A[0]+Bp[0])/2,(A[1]+Bp[1])/2)}else c.lineTo(Bp[0]+.01,Bp[1]);
  c.stroke()};
 Board.prototype.draw=function(){const c=this.cv.getContext('2d');c.setTransform(this.d,0,0,this.d,0,0);c.clearRect(0,0,this.W,this.H);
  this.s.forEach(t=>{for(let i=0;i<t.p.length;i++)this.seg(t,i)})};
@@ -168,7 +169,13 @@ Board.prototype.start=function(e){this.cur={c:tool.c,w:tool.w,e:tool.er,p:[this.
 Board.prototype.move=function(e){if(!this.cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of (evs.length?evs:[e])){this.cur.p.push(this.pt(x));this.seg(this.cur,this.cur.p.length-1)}};
 Board.prototype.end=function(){this.cur=null};
 const $=id=>document.getElementById(id),wbEl=$('wb');
-const pen=new Board($('pen'),()=>{const w=$('wrap');return[w.clientWidth,w.scrollHeight]});
+const pen=new Board($('pen'),()=>[innerWidth,innerHeight]);
+/* الحبر مربوط بالسؤال (item) فيبقى مكانه حتى لو تغيّر طول الصفحة، والقماش بحجم الشاشة فقط */
+pen.rect=t=>(t.item&&t.item.isConnected?t.item:$('wrap')).getBoundingClientRect();
+pen.m=function(t,q){const r=this.rect(t);return[r.left+q[0]*r.width,r.top+q[1]]};
+pen.pt=function(e){const r=this.rect(this.cur||{item:this.ci});return[(e.clientX-r.left)/r.width,e.clientY-r.top]};
+pen.start=function(e){this.ci=(e.target.closest&&e.target.closest('.item'))||$('wrap');this.cur={c:tool.c,w:tool.w,e:tool.er,item:this.ci,p:[]};this.cur.p.push(this.pt(e));this.s.push(this.cur);this.seg(this.cur,0)};
+pen.skip=0;
 const wbB=new Board($('wbc'),()=>{const b=$('wbbox');return[b.clientWidth,b.clientHeight]});
 let last=pen;
 /* خلفية السبورة منفصلة حتى لا تمحوها الممحاة */
@@ -193,7 +200,11 @@ document.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault(
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(drawing){drawing=false;pen.end()}},true));
 document.addEventListener('click',e=>{if(drawing||(penOn&&!inUI(e.target))){e.preventDefault();e.stopPropagation()}},true);
 let rz;const resz=()=>{clearTimeout(rz);rz=setTimeout(()=>{pen.size();if(wbEl.classList.contains('show'))sizeWb()},150)};
-addEventListener('resize',resz);new ResizeObserver(resz).observe($('wrap'));
+addEventListener('resize',resz);
+let raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!drawing)pen.draw()})};
+addEventListener('scroll',redraw,{passive:true});
+new ResizeObserver(redraw).observe($('wrap'));
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(drawing||(penOn&&!inUI(e.target))||(t&&t.touchType==='stylus'&&!inUI(e.target)))e.preventDefault()},{passive:false});
 pen.size();
 $('bpen').onclick=()=>{penOn=!penOn;document.body.classList.toggle('penmode',penOn);$('bpen').classList.toggle('act',penOn);$('bpen').textContent=penOn?'✋ تفاعل مع الأسئلة':'✍️ القلم بالإصبع'};
 document.querySelectorAll('.cl').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cl').forEach(x=>x.classList.remove('act'));b.classList.add('act');tool.c=b.dataset.c;tool.er=false;$('ber').classList.remove('act')});
