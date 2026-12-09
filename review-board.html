@@ -41,6 +41,29 @@ header small{color:var(--mut);display:block;font-size:14px}
 .ans{margin:0 14px 12px;background:var(--okbg);border-radius:10px;padding:8px 12px;display:none}
 .nl{display:block;margin:6px auto;max-width:100%;height:auto;direction:ltr}
 .ro{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
+
+/* عجلة الأسماء (من مختبر حل النظام بالتعويض) */
+#wheel{border:0;border-radius:22px;padding:0;max-width:min(94vw,460px);width:100%;box-shadow:0 30px 60px -20px rgba(20,30,60,.5);color:var(--ink);background:#fff}
+#wheel::backdrop{background:rgba(20,30,60,.35)}
+#wheel .dlg{padding:18px;display:flex;flex-direction:column;gap:12px}
+#wheel header{display:flex;justify-content:space-between;align-items:center;background:none;border:0;border-radius:0;padding:0;margin:0}
+#wheel h3{margin:0}
+#wheel button{font:700 16px 'Tajawal',Tahoma,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #DCE7F3;background:#fff;color:var(--ink);cursor:pointer}
+#wheel button[aria-pressed=true]{background:#DCEBF8;border-color:var(--pri)}
+#wheel button.main{background:var(--pri);border-color:var(--pri);color:#fff}
+#wheel .x{min-width:44px;font-size:20px}
+#wheel .seg{display:flex;flex-wrap:wrap;gap:8px}
+#wheel .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#wheel .idea{color:var(--mut);font-size:15px}
+.wheelBox{position:relative;width:100%;max-width:340px;margin:0 auto}
+.wheelBox svg{width:100%;height:auto;display:block}
+#wheelG{transition:transform 4.2s cubic-bezier(.17,.67,.12,1);transform-origin:150px 150px}
+#wheel .pin{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--pri);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));z-index:2}
+#wheel .winner{font:800 26px 'Tajawal',sans-serif;text-align:center;min-height:40px;color:var(--pri);margin:0}
+#wheel textarea{font:16px/1.6 'Tajawal',sans-serif;width:100%;min-height:110px;border:2px solid #DCE7F3;border-radius:12px;padding:8px 10px;resize:vertical;user-select:text;-webkit-user-select:text}
+#wheel details summary{cursor:pointer;font-weight:700;min-height:32px}
+@media(prefers-reduced-motion:reduce){#wheelG{transition-duration:.01s}}
+
 /* tools (من مختبر الزوايا) */
 #wb,#wb *,#inkBox,#inkBox *,#penBar,.dock,body.inking{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #wbCv,#ink{outline:none;-webkit-user-drag:none;user-drag:none}
@@ -124,7 +147,14 @@ body.wbL{padding-left:calc(min(560px,46vw) + 14px)}body.wbR{padding-right:calc(m
 <div class="grp"><button type="button" data-sc="-1" aria-label="للأعلى">▲</button><button type="button" data-sc="1" aria-label="للأسفل">▼</button></div>
 <div class="grp"><button type="button" id="penClear">مسح الكل</button><button type="button" id="penClose" aria-label="إغلاق القلم">✕</button></div>
 </div>
-<div class="dock"><button type="button" id="openPen" aria-pressed="false">القلم</button><button type="button" id="openWB" aria-pressed="false">السبورة</button></div>
+<div class="dock"><button type="button" id="openPen" aria-pressed="false">القلم</button><button type="button" id="openWheel">عجلة الأسماء</button><button type="button" id="openWB" aria-pressed="false">السبورة</button></div>
+<dialog id="wheel"><div class="dlg">
+<header><h3>عجلة الأسماء</h3><button type="button" class="x" data-close aria-label="إغلاق">×</button></header>
+<div class="seg" id="wCls" style="justify-content:center;margin-bottom:8px" aria-label="الفصل"></div><div class="wheelBox"><div class="pin"></div><svg viewBox="0 0 300 300" role="img" aria-label="عجلة أسماء الطالبات"><g id="wheelG"></g><circle cx="150" cy="150" r="18" fill="#fff" stroke="#1E2B45" stroke-width="3"/></svg></div>
+<p class="winner" id="winner" aria-live="polite"></p>
+<div class="row" style="justify-content:center"><button type="button" class="main" id="spin">لفّي العجلة</button><label class="row" style="gap:6px;font-size:15px"><input type="checkbox" id="rmPick"> احذفي الاسم بعد اختياره</label></div>
+<details id="namesBox"><summary>أسماء الطالبات</summary><p class="idea" style="margin:4px 0 6px">أسماء الفصل محفوظة في الصفحة. يمكنكِ التعديل هنا، والتعديل يبقى على هذا الجهاز فقط.</p><textarea id="names" placeholder="سارة&#10;نورة&#10;ريم"></textarea><div class="row" style="margin-top:8px"><button type="button" id="saveNames">حفظ الأسماء</button><button type="button" id="resetNames">استرجاع أسماء الفصل كاملة</button></div></details>
+</div></dialog>
 
 <script>
 const D=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -336,6 +366,40 @@ const $=id=>document.getElementById(id),AR=D;
 ['selectstart','contextmenu','dragstart'].forEach(t=>{$('wb').addEventListener(t,e=>e.preventDefault());$('inkBox').addEventListener(t,e=>e.preventDefault())});
 document.addEventListener('selectstart',e=>{if(document.body.classList.contains('inking')&&!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()},true);
 document.addEventListener('contextmenu',e=>{if(e.pointerType==='pen'||document.body.classList.contains('inking')&&e.target.closest&&e.target.closest('#wb,#inkBox'))e.preventDefault()},true);
+
+const R=Math.PI/180,f=n=>n.toFixed(1);
+const CLASSES={'ثالث ١':["ألين", "اميره", "بيلسان", "تالا", "تولين", "جنى", "حلا", "دانه", "دعاء", "ديالا", "ديم", "رتيل", "رغد", "رهام", "رهف", "رونه", "ريمان", "سباء", "سجى", "سحر", "غرام", "فاطمه", "لانا", "لوليا", "ليان", "لين", "نجلاء", "هوازن", "وسن ع", "وسن ق"],'ثالث ٢':["الدانه", "الماس", "تولين", "جوري", "حلا", "دانا", "دانه", "رتيل", "رفاء", "رند", "ريتال", "ريناد", "ريوف", "سجى", "سديم", "عائشه", "غنى", "لين", "مها", "وسن", "وعد"]};
+const CLS=Object.keys(CLASSES);
+/* tools: name wheel */
+const WCOL=['#FFD6A5','#CDEAC0','#BDE0FE','#E4C1F9','#FFF1A8','#FFC8DD','#B9FBC0','#D0E1F9'];
+let wCls=CLS[0];try{const c=localStorage.getItem('subst-wheel-class');if(CLASSES[c])wCls=c}catch(e){}
+let names=[];function loadNames(){names=CLASSES[wCls].slice();try{const sv=JSON.parse(localStorage.getItem('subst-wheel-names-'+wCls)||'null');if(Array.isArray(sv)&&sv.length)names=sv}catch(e){}}loadNames();
+let rot=0,spinning=false;
+function drawWheel(){const g=$('wheelG'),n=names.length;
+ if(!n){g.innerHTML='<circle cx="150" cy="150" r="140" fill="#EEF4FB"/><text x="150" y="110" text-anchor="middle" style="font:700 16px Cairo,sans-serif;fill:#5A6780">أضيفي أسماء الطالبات</text>';return}
+ const s=360/n,P=a=>[150+140*Math.sin(a*R),150-140*Math.cos(a*R)];let h='';
+ names.forEach((nm,i)=>{const a0=i*s,a1=(i+1)*s,[x0,y0]=P(a0),[x1,y1]=P(a1);
+  h+=n===1?`<circle cx="150" cy="150" r="140" fill="${WCOL[0]}"/>`:`<path d="M150 150L${f(x0)} ${f(y0)}A140 140 0 ${s>180?1:0} 1 ${f(x1)} ${f(y1)}Z" fill="${WCOL[i%WCOL.length]}" stroke="#fff" stroke-width="2"/>`;
+  const m=a0+s/2,fs=n>24?10:n>14?12:14,label=nm.length>14?nm.slice(0,13)+'…':nm;
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent=label;
+  h+=`<text transform="rotate(${f(m-90)} 150 150)" x="276" y="150" dy="5" text-anchor="end" style="direction:ltr;font:700 ${fs}px Cairo,Tahoma,sans-serif;fill:#1E2B45">${t.textContent.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</text>`});
+ g.innerHTML=h+'<circle cx="150" cy="150" r="140" fill="none" stroke="#1E2B45" stroke-width="3"/>'}
+function saveNames(){names=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);try{localStorage.setItem('subst-wheel-names-'+wCls,JSON.stringify(names))}catch(e){}drawWheel();$('winner').textContent=''}
+$('openWheel').addEventListener('click',()=>{$('names').value=names.join('\n');$('namesBox').open=!names.length;drawWheel();$('wheel').showModal()});
+$('saveNames').addEventListener('click',saveNames);
+{const W=$('wCls');const paint=()=>W.innerHTML=CLS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===wCls}">${c}</button>`).join('');paint();
+ W.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||spinning)return;wCls=b.dataset.c;try{localStorage.setItem('subst-wheel-class',wCls)}catch(_){}loadNames();paint();$('names').value=names.join('\n');$('winner').textContent='';drawWheel()})}
+$('resetNames').addEventListener('click',()=>{names=CLASSES[wCls].slice();try{localStorage.removeItem('subst-wheel-names-'+wCls)}catch(e){}$('names').value=names.join('\n');drawWheel();$('winner').textContent=''});
+$('spin').addEventListener('click',()=>{if(spinning)return;if(!names.length){$('namesBox').open=true;$('names').focus();return}
+ spinning=true;$('winner').textContent='';rot+=360*5+Math.random()*360;$('wheelG').style.transform=`rotate(${rot}deg)`;
+ const done=()=>{spinning=false;const n=names.length,s=360/n,a=((360-rot%360)%360),i=Math.min(n-1,Math.floor(a/s)),w=names[i];
+  $('winner').textContent=w;
+  if($('rmPick').checked){setTimeout(()=>{names.splice(i,1);try{localStorage.setItem('subst-wheel-names-'+wCls,JSON.stringify(names))}catch(e){}$('names').value=names.join('\n');drawWheel()},1400)}};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(done,reduce?50:4300)});
+
+
+/* إغلاق نافذة العجلة */
+document.querySelectorAll('#wheel [data-close]').forEach(b=>b.addEventListener('click',()=>$('wheel').close()));
 setTimeout(()=>{try{$('openPen').click()}catch(e){}},0);
 </script>
 </body>
