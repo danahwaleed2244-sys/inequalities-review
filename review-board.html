@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراجعة المتباينات الخطية</title>
+<meta name="claude:search" content="صفحة مراجعة تفاعلية في المتباينات الخطية: أسئلة اختيار من متعدد وصح وخطأ وسؤالان مقاليان مع تصحيح فوري. فيها قلم يكتب على الصفحة وسبورة جانبية للحل. بألوان هادئة وخط عربي واضح.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdfefe;--card:#fff;--ink:#1d2731;--mut:#5d6b78;--line:#c3cdd6;--pri:#4a7c9b;--pri2:#e3eef5;--ok:#3f8a6b;--okbg:#e2f1ea;--bad:#b4545a;--badbg:#f6e4e5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal','DejaVu Sans',sans-serif;font-size:18px;line-height:1.7}
+#wrap{position:relative;max-width:900px;margin:0 auto;padding:16px 14px 120px}
+header{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;color:var(--pri)}
+header small{color:var(--mut);display:block;font-size:14px}
+#score{background:var(--pri2);color:var(--pri);border-radius:20px;padding:4px 16px;font-weight:700;font-size:17px}
+.sec{background:var(--pri2);color:var(--pri);border-radius:10px;padding:8px 14px;margin:22px 0 10px;font-weight:700;font-size:19px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.q{display:flex;gap:10px;padding:10px 14px}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;text-align:center;line-height:30px;font-weight:700;font-size:15px}
+.tx{flex:1;min-width:0}
+.m{unicode-bidi:isolate;white-space:nowrap;font-size:1.08em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.72em;line-height:1.15;margin:0 3px}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 14px 12px}
+.opt{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;font:inherit;cursor:pointer;text-align:right;min-height:46px}
+.opt span{min-width:0;overflow-x:auto}
+.opt b{flex:none;width:26px;height:26px;border-radius:7px;background:var(--pri2);color:var(--pri);text-align:center;line-height:26px;font-size:15px}
+.opt:hover{border-color:var(--pri)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok b{background:var(--ok);color:#fff}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}.opt.bad b{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fb{padding:0 14px 10px;font-size:15px;min-height:0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.tfb{display:flex;gap:10px;padding:0 14px 12px}
+.tfb .opt{flex:1;justify-content:center;font-weight:700}
+.solbox{margin:0 14px 12px;background:#fff;border:1.5px dashed #9fb0be;border-radius:10px;height:68px;color:var(--mut);font-size:14px;padding:4px 10px}
+.solbox.big{height:150px}
+.btn{font:inherit;border:0;border-radius:10px;padding:7px 16px;background:var(--pri);color:#fff;cursor:pointer;font-size:16px}
+.btn.alt{background:var(--pri2);color:var(--pri)}
+.ans{margin:0 14px 12px;background:var(--okbg);border-radius:10px;padding:8px 12px;display:none}
+.nl{display:block;margin:6px auto;max-width:100%;height:auto;direction:ltr}
+.ro{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
+/* tools */
+#pen{position:absolute;left:0;top:0;z-index:20;pointer-events:none}
+body.penmode{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+body.penmode #wrap *{touch-action:none}
+#wbbox{position:relative;flex:1;min-height:0}
+#wbbg,#wbc{position:absolute;left:0;top:0;width:100%;height:100%}
+#bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:40;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 10px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.18);max-width:98vw;overflow-x:auto}
+#bar button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+#bar button.act{background:var(--pri);color:#fff;border-color:var(--pri)}
+.cl{width:28px;height:28px;border-radius:50%;padding:0!important;border:3px solid var(--card)!important;outline:1.5px solid var(--line)}
+.cl.act{outline:3px solid var(--pri)!important}
+#bar input{width:70px}
+#wb{position:fixed;top:0;bottom:0;left:0;width:min(46vw,520px);z-index:30;background:#fff;border-right:2px solid var(--line);box-shadow:4px 0 18px rgba(0,0,0,.18);display:none;flex-direction:column;color:#26323d}
+#wb.show{display:flex}
+#wb .t{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#e3eef5;flex-wrap:wrap}
+#wb .t b{margin-left:auto;color:#4a7c9b}
+#wb .t button{font:inherit;font-size:14px;border:0;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;color:#26323d}
+#wbc{touch-action:none;cursor:crosshair;z-index:2}
+#wbbg{background:#fff}
+@media(max-width:700px){#wb{width:100vw}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><div><h1>مراجعة المتباينات الخطية</h1><small>الفصل الرابع · رياضيات · متوسطة السيل الصغير</small></div><div id="score">٠ / ٢٠</div></header>
+<div class="sec">السؤال الأول: اختر الإجابة الصحيحة</div><div id="mcq"></div>
+<div class="sec">السؤال الثاني: ضع علامة صح أو خطأ</div><div id="tf"></div>
+<div class="sec">السؤال الثالث: أجب عن السؤالين التاليين</div><div id="ess"></div>
+<canvas id="pen"></canvas>
+</div>
+
+<div id="wb"><div class="t"><b>السبورة</b><button id="wbg">الخلفية</button><button id="wbu">تراجع</button><button id="wbc2">مسح</button><button id="wbx">إغلاق ✕</button></div><div id="wbbox"><canvas id="wbbg"></canvas><canvas id="wbc"></canvas></div></div>
+
+<div id="bar">
+<button id="bpen">✍️ القلم بالإصبع</button>
+<button class="cl act" data-c="#2b2f36" style="background:#2b2f36"></button>
+<button class="cl" data-c="#c0504d" style="background:#c0504d"></button>
+<button class="cl" data-c="#3b78a8" style="background:#3b78a8"></button>
+<button class="cl" data-c="#3f8a6b" style="background:#3f8a6b"></button>
+<input type="range" id="sz" min="2" max="14" value="4" aria-label="سماكة">
+<button id="ber">ممحاة</button>
+<button id="bun">تراجع</button>
+<button id="bcl">مسح الصفحة</button>
+<button id="bwb">🧾 السبورة</button>
+</div>
+
+<script>
+const D=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const M=s=>`<bdi class="m" dir="rtl">${s}</bdi>`;
+const B=(c,v='س')=>M(`{ ${v} | ${c} }`);
+const S=c=>M(`{ س حيث أن ${c} }`);
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+function nl(pts,lo,hi,shade,w=520){const pad=30,st=(w-2*pad)/(hi-lo),X=v=>pad+(v-lo)*st;
+ const ar=n=>D(Math.abs(n))+(n<0?'−':'');
+ let o=`<svg class="nl" viewBox="0 0 ${w} 56" width="${w}" height="56"><line x1="6" y1="20" x2="${w-6}" y2="20" stroke="currentColor" stroke-width="1.6"/><polygon points="2,20 10,16 10,24" fill="currentColor"/><polygon points="${w-2},20 ${w-10},16 ${w-10},24" fill="currentColor"/>`;
+ for(let v=lo;v<=hi;v++)o+=`<line x1="${X(v)}" y1="14" x2="${X(v)}" y2="26" stroke="currentColor"/><text x="${X(v)}" y="46" font-size="14" text-anchor="middle" fill="currentColor" direction="ltr">${ar(v)}</text>`;
+ (shade||[]).forEach(([a,b])=>{o+=`<line x1="${a===null?8:X(a)}" y1="20" x2="${b===null?w-8:X(b)}" y2="20" stroke="#c0504d" stroke-width="4"/>`});
+ (pts||[]).forEach(([v,c])=>{o+=`<circle cx="${X(v)}" cy="20" r="5" fill="${c?'#c0504d':'#fff'}" stroke="#c0504d" stroke-width="2"/>`});
+ return o+'</svg>'}
+const L=['أ','ب','جـ','د'];
+const mcq=[
+[`حل المتباينة ${M('−'+FR('١','٣')+' هـ ≤ ٦')}`,[M('هـ ≤ −٢'),M('هـ ≤ −١٨'),M('هـ ≥ −٢'),M('هـ ≥ −١٨')],3],
+[`حل المتباينة ${M('٦هـ < ٥هـ + ٣')}`,[B('هـ > −٣','هـ'),B('هـ > ٣','هـ'),B('هـ < −٣','هـ'),B('هـ < ٣','هـ')],3],
+['ما المتباينة التي تمثل الجملة: ( مجموع عدد ما مع أربعة هو ستة على الأقل ) ؟',[M('ن + ٤ ≤ ٦'),M('ن + ٤ < ٦'),M('ن + ٤ ≥ ٦'),M('ن + ٤ > ٦')],2],
+[`مجموعة حل المتباينة ${M('٤( ٣س − ١ ) ≥ −١٠س + ١٨')}`,[B('س < ١'),B('س ≥ ١'),B('س > ١'),B('س ≥ ٢')],1],
+[`أي المتباينات الآتية مجموعة حلّها هي : ${S('س > ٣ أو س < −٣')} ؟`,[M('|٢س| < ٦'),M('|٢س| ≤ ٦'),M('|٢س| > ٦'),M('|٢س| ≥ ٦')],2],
+[`حل المتباينة ${M('س − ١٢ ≤ ٨')}`,[B('س ≤ ٢٠'),B('س ≥ ٢٠'),B('س ≤ −٤'),B('س > ٢٠')],0],
+['التمثيل البياني أدناه يعبر عن المتباينة المركبة :'+nl([[-3,1],[7,1]],-8,8,[[-3,7]]),[M('−٧ < س < ٣'),M('−٣ < س < ٧'),M('−٧ ≤ س ≤ ٣'),M('−٣ ≤ س ≤ ٧')],3],
+['ما المتباينة المركبة التي تعبّر عن التمثيل البياني أدناه ؟'+nl([[-1,1],[2,0]],-5,5,[[null,-1],[2,null]]),[M('−١ < س ≤ ٢'),M('−١ ≤ س < ٢'),M('س ≤ −١ أو س > ٢'),M('س < −١ أو س ≥ ٢')],2],
+[`حل المتباينة ${M('٦ ≤ س + ٧ < ١٠')}`,[M('−١ ≤ س < ٣'),M('١ ≤ س < ١٧'),M('١ ≤ س < ٧'),M('٣ ≤ س < ٧')],0],
+[`حل المتباينة ${M('−'+FR('٢','٣')+' س ≤ ٤')}`,[B('س ≤ −٦'),B('س ≥ −٦'),B('س ≤ ٦'),B('س < −٦')],1],
+['نجح أكثر من ثمانية عشر طالبًا في اختبار الرياضيات الأول في أحد الفصول. فإذا كان عدد الناجحين يساوي ثلاثة أخماس عدد طلاب الفصل ؛ فما عدد طلاب هذا الفصل ؟',['أصغر من '+M('٣٠'),'أصغر من '+M('٢٥'),'أكبر من '+M('٣٠'),M('٢٥')],2],
+[`حل المتباينة ${M('|س + ٣| ≤ −٨')} هو :`,[B('س ≤ ٤'),'مجموعة الأعداد الحقيقية',B('س ≤ −٤'),M('∅')],3]];
+const tf=[
+['الصيغة المميزة للمجموعة هي طريقة مختصرة لكتابة مجموعة الحل',1],
+['إذا تضمنت المتباينة العلامة '+M('<')+' أو '+M('>')+' فإنها تمثل على خط الأعداد بدائرة مغلقة',0],
+['يمكن تحويل الجمل الرياضية إلى متباينات متعددة الخطوات',1],
+['لا تتغير إشارة التباين عند الضرب أو القسمة على عدد سالب',0],
+['المتباينتان '+M('س ≤ ٥')+' و '+M('س ≥ ٩')+' تسمى متباينة مركبة',1],
+['حل المتباينة '+M('|س| > −٤')+' هو '+M('{ س | −٤ ≤ س ≤ ٤ }'),0],
+['إذا احتوت متباينة القيمة المطلقة العلامة '+M('≤')+' فإن حلها عبارة عن التقاطع',1],
+['مجموعة حل المتباينة '+M('|ن − ٣| ≥ ١٢')+' هي '+S('−٩ ≤ ن ≤ ١٥'),0]];
+const ess=[
+[`حل المتباينة : ${M('٨س − ( ٥س + ٤ ) ≤ −٣١')}`,'',`${M('٣س − ٤ ≤ −٣١')} ← ${M('٣س ≤ −٢٧')} ← ${S('س ≤ −٩')}`],
+[`حل المتباينة : ${M('−١٢ < ٣ص − ٣ ≤ ٦')} ومثل الحل بيانيًا`,nl(null,-5,5,null),`${M('−٩ < ٣ص ≤ ٩')} ← ${S('−٣ < ص ≤ ٣')} (دائرة مفتوحة عند ${M('−٣')} ومغلقة عند ${M('٣')})`+nl([[-3,0],[3,1]],-5,5,[[-3,3]])]];
+let done=0,right=0;const sc=document.getElementById('score');
+const upd=()=>sc.textContent=D(right)+' / ٢٠';
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+mcq.forEach(([q,o,a],i)=>{
+ const it=el(`<div class="item"><div class="q"><div class="n">${D(i+1)}</div><div class="tx">${q}</div></div><div class="opts">${o.map((t,k)=>`<button class="opt"><b>${L[k]}</b><span>${t}</span></button>`).join('')}</div><div class="fb"></div><div class="solbox">الحل</div></div>`);
+ const bs=[...it.querySelectorAll('.opt')],fb=it.querySelector('.fb');
+ bs.forEach((b,k)=>b.onclick=()=>{
+  if(it.dataset.d)return;it.dataset.d=1;
+  bs.forEach(x=>x.disabled=true);bs[a].classList.add('ok');
+  if(k===a){right++;fb.textContent='أحسنتِ، إجابة صحيحة ✓';fb.className='fb ok'}else{b.classList.add('bad');fb.textContent='الإجابة الصحيحة: '+L[a];fb.className='fb bad'}
+  upd()});
+ document.getElementById('mcq').append(it)});
+tf.forEach(([t,a],i)=>{
+ const it=el(`<div class="item"><div class="q"><div class="n">${D(i+1)}</div><div class="tx">${t}</div></div><div class="tfb"><button class="opt">✓ صح</button><button class="opt">✗ خطأ</button></div><div class="fb"></div><div class="solbox">الحل</div></div>`);
+ const bs=[...it.querySelectorAll('.opt')],fb=it.querySelector('.fb'),ans=a?0:1;
+ bs.forEach((b,k)=>b.onclick=()=>{
+  if(it.dataset.d)return;it.dataset.d=1;bs.forEach(x=>x.disabled=true);bs[ans].classList.add('ok');
+  if(k===ans){right++;fb.textContent='أحسنتِ، إجابة صحيحة ✓';fb.className='fb ok'}else{b.classList.add('bad');fb.textContent='الإجابة الصحيحة: '+(a?'صح':'خطأ');fb.className='fb bad'}
+  upd()});
+ document.getElementById('tf').append(it)});
+ess.forEach(([q,g,s],i)=>{
+ const it=el(`<div class="item"><div class="q"><div class="n">${D(i+1)}</div><div class="tx">${q}</div></div>${g}<div class="solbox big">اكتبي الحل بالقلم هنا</div><div class="ro"><button class="btn alt">إظهار الحل</button></div><div class="ans"><b>الحل : </b>${s}</div></div>`);
+ const a=it.querySelector('.ans'),b=it.querySelector('.btn');
+ b.onclick=()=>{const v=a.style.display==='block';a.style.display=v?'none':'block';b.textContent=v?'إظهار الحل':'إخفاء الحل'};
+ document.getElementById('ess').append(it)});
+
+/* ===== القلم والسبورة ===== */
+const tool={c:'#2b2f36',w:4,er:false};
+function Board(cv,fit){this.cv=cv;this.s=[];this.cur=null;this.fit=fit;this.W=1;this.H=1;this.d=1}
+Board.prototype.pt=function(e){const r=this.cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,e.clientY-r.top]};
+Board.prototype.size=function(){const d=window.devicePixelRatio||1,[w,h]=this.fit();this.W=w;this.H=h;this.cv.style.width=w+'px';this.cv.style.height=h+'px';this.cv.width=w*d;this.cv.height=h*d;this.d=d;this.draw()};
+Board.prototype.setup=function(c,t){c.lineCap=c.lineJoin='round';c.lineWidth=t.e?t.w*4:t.w;c.strokeStyle=t.c;c.globalCompositeOperation=t.e?'destination-out':'source-over'};
+Board.prototype.seg=function(t,i){const c=this.cv.getContext('2d');c.setTransform(this.d,0,0,this.d,0,0);this.setup(c,t);c.beginPath();
+ const p=t.p,a=p[i-1]||p[i],b=p[i];c.moveTo(a[0]*this.W,a[1]);
+ if(i>=2){const q=p[i-2];c.moveTo((q[0]+a[0])/2*this.W,(q[1]+a[1])/2);c.quadraticCurveTo(a[0]*this.W,a[1],(a[0]+b[0])/2*this.W,(a[1]+b[1])/2)}else c.lineTo(b[0]*this.W+.01,b[1]);
+ c.stroke()};
+Board.prototype.draw=function(){const c=this.cv.getContext('2d');c.setTransform(this.d,0,0,this.d,0,0);c.clearRect(0,0,this.W,this.H);
+ this.s.forEach(t=>{for(let i=0;i<t.p.length;i++)this.seg(t,i)})};
+Board.prototype.start=function(e){this.cur={c:tool.c,w:tool.w,e:tool.er,p:[this.pt(e)]};this.s.push(this.cur);this.seg(this.cur,0)};
+Board.prototype.move=function(e){if(!this.cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of (evs.length?evs:[e])){this.cur.p.push(this.pt(x));this.seg(this.cur,this.cur.p.length-1)}};
+Board.prototype.end=function(){this.cur=null};
+const $=id=>document.getElementById(id),wbEl=$('wb');
+const pen=new Board($('pen'),()=>{const w=$('wrap');return[w.clientWidth,w.scrollHeight]});
+const wbB=new Board($('wbc'),()=>{const b=$('wbbox');return[b.clientWidth,b.clientHeight]});
+let last=pen;
+/* خلفية السبورة منفصلة حتى لا تمحوها الممحاة */
+let bgMode=0;
+function drawBg(){const cv=$('wbbg'),d=wbB.d,W=wbB.W,H=wbB.H;cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ if(bgMode===1){c.strokeStyle='#d9e2ea';c.lineWidth=1;for(let x=0;x<W;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}}
+ if(bgMode===2){const y=H/2,st=W/22;c.strokeStyle=c.fillStyle='#26323d';c.lineWidth=2;c.beginPath();c.moveTo(10,y);c.lineTo(W-10,y);c.stroke();c.font='13px sans-serif';c.textAlign='center';for(let i=-10;i<=10;i++){const x=W/2+i*st;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,y+8);c.stroke();c.fillText(D(Math.abs(i))+(i<0?'−':''),x,y+26)}}}
+const sizeWb=()=>{wbB.size();drawBg()};
+/* السبورة: القلم يكتب دائمًا */
+const wc=$('wbc');
+wc.addEventListener('pointerdown',e=>{e.preventDefault();wc.setPointerCapture(e.pointerId);last=wbB;wbB.start(e)});
+wc.addEventListener('pointermove',e=>{e.preventDefault();wbB.move(e)});
+['pointerup','pointercancel'].forEach(t=>wc.addEventListener(t,()=>wbB.end()));
+/* الصفحة: قلم الآيباد (أو زر القلم للإصبع والماوس) يكتب على الصفحة، والإصبع يتفاعل */
+let penOn=false,drawing=false;
+function inUI(t){return t.closest&&(t.closest('#bar')||t.closest('#wb'))}
+document.addEventListener('pointerdown',e=>{
+ if(inUI(e.target))return;
+ if(!(penOn||e.pointerType==='pen'))return;
+ e.preventDefault();drawing=true;last=pen;pen.start(e)},{passive:false,capture:true});
+document.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();pen.move(e)},{passive:false,capture:true});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(drawing){drawing=false;pen.end()}},true));
+document.addEventListener('click',e=>{if(drawing||(penOn&&!inUI(e.target))){e.preventDefault();e.stopPropagation()}},true);
+let rz;const resz=()=>{clearTimeout(rz);rz=setTimeout(()=>{pen.size();if(wbEl.classList.contains('show'))sizeWb()},150)};
+addEventListener('resize',resz);new ResizeObserver(resz).observe($('wrap'));
+pen.size();
+$('bpen').onclick=()=>{penOn=!penOn;document.body.classList.toggle('penmode',penOn);$('bpen').classList.toggle('act',penOn);$('bpen').textContent=penOn?'✋ تفاعل مع الأسئلة':'✍️ القلم بالإصبع'};
+document.querySelectorAll('.cl').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cl').forEach(x=>x.classList.remove('act'));b.classList.add('act');tool.c=b.dataset.c;tool.er=false;$('ber').classList.remove('act')});
+$('sz').oninput=e=>tool.w=+e.target.value;
+$('ber').onclick=()=>{tool.er=!tool.er;$('ber').classList.toggle('act',tool.er)};
+$('bun').onclick=()=>{last.s.pop();last.draw()};
+$('bcl').onclick=()=>{pen.s=[];pen.draw()};
+$('bwb').onclick=()=>{wbEl.classList.toggle('show');$('bwb').classList.toggle('act',wbEl.classList.contains('show'));if(wbEl.classList.contains('show'))sizeWb()};
+$('wbx').onclick=()=>{wbEl.classList.remove('show');$('bwb').classList.remove('act')};
+$('wbc2').onclick=()=>{wbB.s=[];wbB.draw()};
+$('wbu').onclick=()=>{wbB.s.pop();wbB.draw()};
+$('wbg').onclick=()=>{bgMode=(bgMode+1)%3;drawBg()};
+</script>
+</body>
+</html>
